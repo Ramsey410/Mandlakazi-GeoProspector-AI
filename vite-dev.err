@@ -1,0 +1,6 @@
+[31merror when starting dev server:
+Error: Port 8080 is already in use
+    at Server.onError (file:///C:/Users/rntom/Downloads/Mandlakazi%20GeoProspector%20AI/node_modules/vite/dist/node/chunks/dep-BWSbWtLw.js:45595:18)
+    at Server.emit (node:events:509:28)
+    at emitErrorNT (node:net:2045:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)[39m
