@@ -14,9 +14,23 @@ from passlib.context import CryptContext
 from database import User, APIKey, get_session
 
 # Security configuration
-SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-in-production")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30))
+
+
+def get_secret_key(secret_key: Optional[str] = None) -> str:
+    """Return a configured JWT key, rejecting missing and placeholder values."""
+    key = secret_key if secret_key is not None else os.getenv("SECRET_KEY")
+    if not key or len(key.encode("utf-8")) < 32:
+        raise RuntimeError("SECRET_KEY must be configured with at least 32 bytes")
+    if any(marker in key.lower() for marker in ("your-", "change", "example", "placeholder")):
+        raise RuntimeError("SECRET_KEY must not be a placeholder value")
+    return key
+
+
+def validate_secret_key() -> None:
+    """Fail application startup when JWT signing is not securely configured."""
+    get_secret_key()
 
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -56,7 +70,7 @@ def create_access_token(user_id: str, expires_delta: Optional[timedelta] = None)
     expire = datetime.now(timezone.utc) + expires_delta
     to_encode = {"sub": str(user_id), "exp": expire}
     
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, get_secret_key(), algorithm=ALGORITHM)
     return encoded_jwt
 
 def create_refresh_token(user_id: str) -> str:
@@ -64,7 +78,7 @@ def create_refresh_token(user_id: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(days=7)
     to_encode = {"sub": str(user_id), "exp": expire, "type": "refresh"}
     
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, get_secret_key(), algorithm=ALGORITHM)
     return encoded_jwt
 
 def verify_token(token: str) -> dict:
@@ -81,7 +95,7 @@ def verify_token(token: str) -> dict:
         HTTPException: If token is invalid or expired
     """
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, get_secret_key(), algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")
         
         if user_id is None:

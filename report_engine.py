@@ -96,6 +96,21 @@ def create_title_page(metadata: ReportMetadata) -> List:
         spaceAfter=4,
         alignment=TA_CENTER
     )
+
+    disclaimer_style = ParagraphStyle(
+        'FieldVerificationDisclaimer',
+        parent=styles['Normal'],
+        fontSize=10,
+        leading=14,
+        textColor=colors.HexColor('#7A1F1F'),
+        backColor=colors.HexColor('#FCE8E6'),
+        borderColor=colors.HexColor('#B3261E'),
+        borderWidth=1,
+        borderPadding=8,
+        spaceBefore=12,
+        spaceAfter=16,
+        alignment=TA_CENTER,
+    )
     
     elements = []
     
@@ -104,6 +119,11 @@ def create_title_page(metadata: ReportMetadata) -> List:
     elements.append(Paragraph("MANDLAKAZI GEOPROSPECTOR AI", title_style))
     elements.append(Paragraph("Professional Mineral Prospectivity Analysis Report", subtitle_style))
     elements.append(Spacer(1, 0.3*inch))
+    elements.append(Paragraph(
+        "FIELD VERIFICATION REQUIRED: Satellite-based analysis identifies areas with mineral potential "
+        "and does not replace field verification.",
+        disclaimer_style,
+    ))
     
     # Metadata table
     metadata_date = metadata.date or datetime.now().strftime("%Y-%m-%d")

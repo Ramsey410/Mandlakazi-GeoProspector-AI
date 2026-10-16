@@ -497,7 +497,10 @@ class PolygonUploadResponse(BaseModel):
     bounding_box: Optional[Dict] = None
 
 @router.post("/polygons/upload-csv", response_model=PolygonUploadResponse)
-async def upload_polygon_csv(file: UploadFile = File(...)):
+async def upload_polygon_csv(
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+):
     """
     Upload polygon coordinates from CSV file
     

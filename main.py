@@ -5,10 +5,14 @@ from fastapi.middleware.cors import CORSMiddleware
 import os
 import logging
 from dotenv import load_dotenv
-from database import init_db
-from ml_engine import get_model_status
 
 load_dotenv()
+
+from database import init_db
+from ml_engine import get_model_status
+from auth import validate_secret_key
+
+validate_secret_key()
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 
 if os.getenv("AUTO_INIT_DB", "false").lower() == "true":

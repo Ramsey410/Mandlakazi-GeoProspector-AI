@@ -6,8 +6,10 @@ import csv
 import json
 from typing import List, Tuple, Optional
 from io import StringIO, BytesIO
-from fastapi import UploadFile
+from fastapi import HTTPException, UploadFile
 import math
+
+MAX_POLYGON_CSV_BYTES = 1_048_576
 
 class CoordinateValidator:
     """Validate and process geographic coordinates"""
@@ -174,11 +176,16 @@ class CSVPolygonParser:
             Tuple of (success, coordinates, error_message)
         """
         try:
-            # Read file content
-            content = await file.read()
+            if file.size is not None and file.size > MAX_POLYGON_CSV_BYTES:
+                raise HTTPException(status_code=413, detail="CSV upload exceeds the 1 MiB limit")
+            content = await file.read(MAX_POLYGON_CSV_BYTES + 1)
+            if len(content) > MAX_POLYGON_CSV_BYTES:
+                raise HTTPException(status_code=413, detail="CSV upload exceeds the 1 MiB limit")
             text_content = content.decode('utf-8')
             
             return CSVPolygonParser.parse_csv_content(text_content, lat_col, lng_col)
+        except HTTPException:
+            raise
             
         except Exception as e:
             return False, [], f"File reading error: {str(e)}"
